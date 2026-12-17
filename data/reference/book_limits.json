@@ -1,0 +1,73 @@
+{
+  "description": "Справочник лимитов рыночного риска по торговым книгам для микросервиса «Лимиты»",
+  "currency": "RUB",
+  "default_limit": 25000000000.0,
+  "books": [
+    {
+      "book_code": "RU_Kondor_LIQ_REPKSU",
+      "business_unit": "Treasury & Liquidity Repo",
+      "risk_limit_rub": 200000000000.0,
+      "warning_threshold_prc": 85.0
+    },
+    {
+      "book_code": "RU_Kondor_IB_REP_FLO",
+      "business_unit": "Investment Banking Repo Floating",
+      "risk_limit_rub": 150000000000.0,
+      "warning_threshold_prc": 85.0
+    },
+    {
+      "book_code": "IBH_JV_Repo_Str_PIK",
+      "business_unit": "Structured Repo JV",
+      "risk_limit_rub": 60000000000.0,
+      "warning_threshold_prc": 85.0
+    },
+    {
+      "book_code": "RU_JV_Repo_Str_PIK",
+      "business_unit": "Structured Repo RU",
+      "risk_limit_rub": 75000000000.0,
+      "warning_threshold_prc": 85.0
+    },
+    {
+      "book_code": "RU_EQ_Repo_Prop_TRD",
+      "business_unit": "Equity Proprietary Repo",
+      "risk_limit_rub": 45000000000.0,
+      "warning_threshold_prc": 85.0
+    },
+    {
+      "book_code": "RU_Kondor_IB_EQRPFLO",
+      "business_unit": "IB Equity Repo Floating",
+      "risk_limit_rub": 40000000000.0,
+      "warning_threshold_prc": 85.0
+    },
+    {
+      "book_code": "RU_EQ_Repo_SF",
+      "business_unit": "Equity Repo Structured Finance",
+      "risk_limit_rub": 30000000000.0,
+      "warning_threshold_prc": 85.0
+    },
+    {
+      "book_code": "RU_Kondor_RU_CRP_ISS",
+      "business_unit": "Corporate Bonds Issuance & Trading",
+      "risk_limit_rub": 10000000000.0,
+      "warning_threshold_prc": 85.0
+    },
+    {
+      "book_code": "BUZFIN_FI_GSO_BND",
+      "business_unit": "Fixed Income Government Bonds",
+      "risk_limit_rub": 15000000000.0,
+      "warning_threshold_prc": 85.0
+    },
+    {
+      "book_code": "392395",
+      "business_unit": "FX & Derivatives Desk 392395",
+      "risk_limit_rub": 500000000.0,
+      "warning_threshold_prc": 85.0
+    },
+    {
+      "book_code": "1025979",
+      "business_unit": "Rates & Credit Trading 1025979",
+      "risk_limit_rub": 500000000.0,
+      "warning_threshold_prc": 85.0
+    }
+  ]
+}

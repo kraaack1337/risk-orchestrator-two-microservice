@@ -1,0 +1,23 @@
+# Виртуальное окружение и кэш Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Локальная база данных SQLite (создаётся автоматически при запуске)
+db/*.db
+db/*.db-wal
+db/*.db-shm
+
+# Временные файлы Office / ОС / видео
+~$*.docx
+~$*.xlsx
+*.log
+*.mp4
+.DS_Store
+Thumbs.db
+.~*
+*.pptx

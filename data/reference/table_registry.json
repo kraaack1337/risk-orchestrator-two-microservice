@@ -1,0 +1,222 @@
+{
+  "version": "1.0.0",
+  "source_workbook": "Книга1.xlsx",
+  "target_business_blocks": [
+    "Лимиты",
+    "Оперативный расчет пруденциального рыночного риска (РР)"
+  ],
+  "ignored_business_blocks": [
+    "Брокерский бизнес",
+    "КРС",
+    "Внутренние модели"
+  ],
+  "tables": [
+    {
+      "canonical_name": "calypso_trade",
+      "services": ["LIMITS"],
+      "layer": "RAW_INPUT",
+      "file_patterns": ["calypso_trade_*.csv"],
+      "alias_note": "Прямое совпадение префикса; в папке 2 среза (12:24 и 13:49), выбирается актуальный срез 13:49 (1500 строк)",
+      "is_critical": true,
+      "delimiter": "$",
+      "primary_key": ["id"],
+      "not_null_columns": ["batch_ref", "id", "bookid", "currency", "producttype"],
+      "numeric_columns": ["id", "bookid", "currentnotional", "quantity"],
+      "date_columns": ["value_date", "maturitydate"]
+    },
+    {
+      "canonical_name": "calypso_repo_trades",
+      "services": ["LIMITS"],
+      "layer": "RAW_INPUT",
+      "file_patterns": ["calypso_repo_trades_*.csv"],
+      "alias_note": "Прямое совпадение префикса (837 строк)",
+      "is_critical": true,
+      "delimiter": "$",
+      "primary_key": ["trade_id"],
+      "not_null_columns": ["batch_ref", "trade_id", "product_type", "product_code_isin", "book", "trade_currency"],
+      "numeric_columns": ["trade_id", "repo_current_principal", "coll_value", "dirty_price"],
+      "date_columns": ["value_date", "trade_date"]
+    },
+    {
+      "canonical_name": "calypso_vtb_securities_positions",
+      "services": ["LIMITS", "MARKET_RISK_PP"],
+      "layer": "RAW_INPUT",
+      "file_patterns": ["calypso_vtb_securities_positions_*.csv"],
+      "alias_note": "Общая таблица пересечения обоих микросервисов (1948 строк)",
+      "is_critical": true,
+      "delimiter": "$",
+      "primary_key": ["position_id"],
+      "not_null_columns": ["value_date", "position_id", "book", "product_type", "position_quantity", "trade_currency"],
+      "numeric_columns": ["position_id", "position_quantity", "vtb_nominal", "current_notional"],
+      "date_columns": ["value_date"]
+    },
+    {
+      "canonical_name": "calypso_riskmeasure",
+      "services": ["LIMITS"],
+      "layer": "RAW_INPUT",
+      "file_patterns": ["calypso_riskmeasure_0918_*.csv", "calypso_riskmeasure_*.csv"],
+      "alias_note": "В имени файла присутствует код выгрузки _0918_ (1500 строк)",
+      "is_critical": true,
+      "delimiter": "$",
+      "primary_key": ["riskmeasureelementid", "riskmeasure", "report"],
+      "not_null_columns": ["batch_ref", "riskmeasureelementid", "riskmeasureccy", "riskmeasure", "report"],
+      "numeric_columns": ["riskmeasureelementid"],
+      "date_columns": ["oper_date"]
+    },
+    {
+      "canonical_name": "calypso_riskmeasureelement",
+      "services": ["LIMITS"],
+      "layer": "RAW_INPUT",
+      "file_patterns": ["calypso_riskmeasureelement_0918_*.csv", "calypso_riskmeasureelement_*.csv"],
+      "alias_note": "В имени файла присутствует код выгрузки _0918_ (1000 строк)",
+      "is_critical": true,
+      "delimiter": "$",
+      "primary_key": ["id"],
+      "not_null_columns": ["batch_ref", "id", "name", "oper_date"],
+      "numeric_columns": ["id"],
+      "date_columns": ["oper_date"]
+    },
+    {
+      "canonical_name": "calypso_rmdataitems",
+      "services": ["LIMITS"],
+      "layer": "RAW_INPUT",
+      "file_patterns": ["calypso_rmdataitems_0918_*.csv", "calypso_rmdataitems_*.csv"],
+      "alias_note": "В имени файла присутствует код выгрузки _0918_ (1000 строк)",
+      "is_critical": true,
+      "delimiter": "$",
+      "primary_key": ["tradeid", "elementid", "reportref"],
+      "not_null_columns": ["batch_ref", "valuedate", "tradeid", "elementid", "value"],
+      "numeric_columns": ["tradeid", "elementid", "value"],
+      "date_columns": ["valuedate", "oper_date"]
+    },
+    {
+      "canonical_name": "calypso_marketdataexportreport_vtb_cmdtycurvesund",
+      "services": ["LIMITS"],
+      "layer": "RAW_INPUT",
+      "file_patterns": ["calypso_marketdataexportreport_vtb_cmdtycurvesund*.csv"],
+      "stub_path": "data/reference/calypso_marketdataexportreport_vtb_cmdtycurvesund_stub.csv",
+      "alias_note": "Отсутствует в исходной выгрузке. Некритичный файл: при отсутствии оркестратор логирует WARNING и подключает учебную заглушку",
+      "is_critical": false,
+      "delimiter": "$",
+      "primary_key": ["name", "date"],
+      "not_null_columns": ["batch_ref", "value_date", "name", "quotetype", "mid"],
+      "numeric_columns": ["ask", "bid", "mid"],
+      "date_columns": ["value_date", "date"]
+    },
+    {
+      "canonical_name": "stg.calypso_trade",
+      "services": ["LIMITS"],
+      "layer": "STAGING_DB",
+      "file_patterns": [],
+      "alias_note": "Промежуточная таблица в БД оркестратора (формируется на шаге L2 из calypso_trade и calypso_repo_trades)",
+      "is_critical": false
+    },
+    {
+      "canonical_name": "stg.calypso_riskmeasure.rmmktdata",
+      "services": ["LIMITS"],
+      "layer": "STAGING_DB",
+      "file_patterns": [],
+      "alias_note": "Промежуточная таблица в БД оркестратора (формируется на шаге L2 из calypso_riskmeasure и calypso_rmdataitems)",
+      "is_critical": false
+    },
+    {
+      "canonical_name": "stg.calypso_riskmeasure.productcurrency",
+      "services": ["LIMITS"],
+      "layer": "STAGING_DB",
+      "file_patterns": [],
+      "alias_note": "Промежуточная таблица в БД оркестратора (формируется на шаге L2 связыванием сделок и валют риска)",
+      "is_critical": false
+    },
+    {
+      "canonical_name": "stg.calypso_riskmeasure.rmunderlying",
+      "services": ["LIMITS"],
+      "layer": "STAGING_DB",
+      "file_patterns": [],
+      "alias_note": "Промежуточная таблица в БД оркестратора (формируется на шаге L2 по базовым активам rmunderlying)",
+      "is_critical": false
+    },
+    {
+      "canonical_name": "calypso_marketdataexportreport_vtb_allcurvesquotes",
+      "services": ["MARKET_RISK_PP"],
+      "layer": "RAW_INPUT",
+      "file_patterns": [
+        "calypso_marketdataexportreport_vtb_allcurvesquotes2_*.csv",
+        "calypso_marketdataexportreport_vtb_allcurvesquotes_*.csv"
+      ],
+      "alias_note": "Алиас: в реальной выгрузке добавлена цифра 2 перед датой (allcurvesquotes2)",
+      "is_critical": true,
+      "delimiter": "$",
+      "primary_key": ["name", "date", "quotetype"],
+      "not_null_columns": ["batch_ref", "value_date", "name", "quotetype", "mid"],
+      "numeric_columns": ["ask", "bid", "mid", "close"],
+      "date_columns": ["value_date", "date"]
+    },
+    {
+      "canonical_name": "cbonds_emissions",
+      "services": ["MARKET_RISK_PP"],
+      "layer": "RAW_INPUT",
+      "file_patterns": ["cbonds_emissions_*.csv"],
+      "alias_note": "Справочник выпусков облигаций Cbonds (1000 строк)",
+      "is_critical": true,
+      "delimiter": "$",
+      "primary_key": ["id"],
+      "not_null_columns": ["id", "isin_code", "currency_id", "emitent_id"],
+      "numeric_columns": ["id", "currency_id", "emitent_id"],
+      "date_columns": ["operdate"]
+    },
+    {
+      "canonical_name": "cbonds_stocks",
+      "services": ["MARKET_RISK_PP"],
+      "layer": "RAW_INPUT",
+      "file_patterns": ["cbonds_stocks_*.csv"],
+      "alias_note": "Справочник акций Cbonds (1000 строк; коды ISIN имеют технический суффикс NEW)",
+      "is_critical": true,
+      "delimiter": "$",
+      "primary_key": ["id"],
+      "not_null_columns": ["id", "isin", "emitent_id"],
+      "numeric_columns": ["id", "emitent_id"],
+      "date_columns": ["operdate"]
+    },
+    {
+      "canonical_name": "prod_repl_clps.mrm_qrm_pao_check_livetrades",
+      "services": ["MARKET_RISK_PP"],
+      "layer": "RAW_INPUT",
+      "file_patterns": [
+        "calypso_mrm_qrm_pao_check_livetrades_*.csv",
+        "prod_repl_clps.mrm_qrm_pao_check_livetrades_*.csv"
+      ],
+      "alias_note": "Алиас: префикс prod_repl_clps. заменен на calypso_",
+      "is_critical": true,
+      "delimiter": "$",
+      "primary_key": ["trade_id"],
+      "not_null_columns": ["batch_ref", "value_date", "trade_id", "product_id", "book", "trade_currency"],
+      "numeric_columns": ["trade_id", "product_id", "quantity", "npv", "npv_base"],
+      "date_columns": ["value_date", "trade_date"]
+    },
+    {
+      "canonical_name": "prod_repl_clps.pao_mortgage_amortization",
+      "services": ["MARKET_RISK_PP"],
+      "layer": "RAW_INPUT",
+      "file_patterns": [
+        "calypso_pao_mortage_amortization_*.csv",
+        "calypso_pao_mortgage_amortization_*.csv",
+        "prod_repl_clps.pao_mortgage_amortization_*.csv"
+      ],
+      "alias_note": "Алиас: префикс prod_repl_clps. заменен на calypso_ + опечатка mortage (без второй g) в имени файла",
+      "is_critical": true,
+      "delimiter": "$",
+      "primary_key": ["calypso_id", "amortization_date"],
+      "not_null_columns": ["batch_ref", "value_date", "position_date", "calypso_id", "amortization_date"],
+      "numeric_columns": ["calypso_id", "amortization_contractual", "amortization_modelled"],
+      "date_columns": ["value_date", "position_date", "amortization_date"]
+    },
+    {
+      "canonical_name": "v_0409634_v1",
+      "services": ["MARKET_RISK_PP"],
+      "layer": "OUTPUT_MART",
+      "file_patterns": ["f0409634_атрибутный состав.xlsx"],
+      "alias_note": "Выходная витрина формы ЦБ 0409634; в папке представлен эталонный образец структуры и данных в f0409634_атрибутный состав.xlsx",
+      "is_critical": true
+    }
+  ]
+}
